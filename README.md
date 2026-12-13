@@ -53,6 +53,18 @@ These steps apply to the `rog-laptop` style install (i.e. not WSL).
 
    `sudo reboot`
 
+### Server and desktop modes
+
+`rog-laptop` boots headless by default. SSH is available over Tailscale, and
+the coding UI listens locally; remote access to it requires private Tailscale
+Serve or an SSH tunnel. Run `gui-on` to start the COSMIC login screen. To return
+to server mode, log out of COSMIC and run `gui-off` from a text console or SSH
+session.
+
+The flake configures the services. Tailnet enrollment and grants, client
+pairing, and provider sign-in are deployment steps. See the
+[`rog-laptop` recovery runbook](docs/rog-laptop-runbook.md) for instructions.
+
 ## Install this config (WSL)
 
 This flake also includes a `wsl` NixOS configuration based on `NixOS-WSL`.

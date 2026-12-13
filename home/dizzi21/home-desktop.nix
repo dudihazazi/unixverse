@@ -32,6 +32,8 @@ in
 
   # Desktop-specific shell aliases
   programs.zsh.shellAliases = {
+    gui-on = "sudo systemctl start graphical.target";
+    gui-off = "sudo systemctl stop graphical.target display-manager.service";
     ns = "sudo nixos-rebuild switch --flake $HOME/devs/unixverse#rog-laptop";
     zed = "zeditor";
   };
