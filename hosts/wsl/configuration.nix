@@ -22,7 +22,8 @@
       switch-to-configuration-ng = prev.switch-to-configuration-ng.overrideAttrs (old: {
         postPatch = (old.postPatch or "") + ''
                 substituteInPlace src/main.rs \
-                  --replace-fail '    os::unix::{fs::PermissionsExt, process::CommandExt},' '    os::unix::fs::PermissionsExt,' \
+                  --replace-fail '    os::unix::process::CommandExt,' "" \
+                  --replace-fail '    os::unix::fs::{MetadataExt, PermissionsExt},' '    os::unix::fs::PermissionsExt,' \
                   --replace-fail '    logind_manager::OrgFreedesktopLogin1Manager,' '    // WSL does not reload user units during configuration switches.' \
                   --replace-fail '    let old_toplevel = Path::new("/run/current-system")' '    let _old_toplevel = Path::new("/run/current-system")' \
                   --replace-fail '    let logind = login1_proxy(&dbus_conn);' '    let _logind = login1_proxy(&dbus_conn);' \
