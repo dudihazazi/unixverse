@@ -36,9 +36,13 @@ in
     zed = "zeditor";
   };
 
-  catppuccin.starship = {
+  catppuccin = {
     enable = true;
-    flavor = "frappe";
+    autoEnable = false;
+    starship = {
+      enable = true;
+      flavor = "frappe";
+    };
   };
 
   programs.ghostty.enable = true;
@@ -87,6 +91,6 @@ in
     telegram-desktop
 
     # Work
-    libreoffice-qt6-fresh
+    libreoffice-qt
   ];
 }
