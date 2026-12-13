@@ -162,7 +162,7 @@ in
     codex
     llmAgents.rtk
     llmAgents.herdr
-    llmAgents.agent-browser
+    llmAgents.opencode-browse
     nixd
     nixfmt
   ];
