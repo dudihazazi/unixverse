@@ -22,7 +22,7 @@ Tailscale access rules, pair T3 clients, or sign in to providers.
    This uses OpenSSH, not the Tailscale SSH feature. Verify a new SSH connection
    from outside the local network before proceeding, and check the server's
    SSH host-key fingerprint against the local console.
-2. **Expose only T3 on the tailnet.** On ROG, run:
+2. **Expose T3 on the tailnet.** On ROG, run:
 
    ```sh
    sudo tailscale serve --bg --tcp=3773 tcp://127.0.0.1:3773
@@ -80,3 +80,31 @@ personal OpenCode configuration, state, and data under `~/.config/opencode`,
 `~/.local/state/opencode`, and `~/.local/share/opencode` only in encrypted
 storage if you need to preserve threads or credentials. Otherwise, re-enroll,
 sign in, and pair again after a fresh install.
+
+## Live webcam
+
+`rog-webcam` runs as `dizzi21`, with the `video` and `audio` groups added
+only to the service. It listens on `127.0.0.1:8765`. At boot the page is
+available locally, but neither device is opened. Start is video-only;
+**Enable mic** adds live audio. **Stop** or a 10-minute session limit
+releases the devices. The service does not save video or audio.
+
+Test the page at `http://127.0.0.1:8765` on ROG (or via an SSH tunnel)
+before publishing it. Check that video works, that enabling the mic
+captures the built-in input, and that stopping and starting again works.
+
+For phone access, first enable MagicDNS and HTTPS certificates for the
+tailnet if necessary. Restrict access to ROG TCP `8443` to the clients
+allowed to view **and control** the camera. The page has no separate
+login; a broad tailnet grant also gives those users camera access.
+Verify `8443` is unused in `tailscale serve status`, then on ROG run:
+
+```sh
+sudo tailscale serve --bg --https=8443 http://127.0.0.1:8765
+tailscale serve status
+```
+
+Bookmark the HTTPS URL shown for port `8443` and test it from the phone
+over cellular with Tailscale connected. Do not enable Funnel or router
+port forwarding. Remove only the webcam endpoint with
+`sudo tailscale serve --https=8443 off`; leave T3 on port `3773`.

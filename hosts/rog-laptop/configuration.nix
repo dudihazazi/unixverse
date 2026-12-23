@@ -27,6 +27,7 @@ in
 {
   imports = [
     ./hardware-configuration.nix
+    ./webcam
     inputs.nixos-hardware.nixosModules.asus-rog-gl552vw
     ../../modules/nixos/personal-base.nix
     ../../modules/nixos/desktop.nix

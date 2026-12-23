@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111814">
+  <title>ROG Camera</title>
+  <style>
+    :root { color-scheme: dark; font-family: "Trebuchet MS", system-ui, sans-serif; background: #111814; color: #edf2e7; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 85% 0%, #293d2c 0, transparent 42%), #111814; }
+    main { width: min(100% - 36px, 620px); margin: auto; padding: 30px 0 56px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 46px; }
+    .brand { font-size: .78rem; letter-spacing: .16em; font-weight: 700; text-transform: uppercase; }
+    .badge { border: 1px solid #536354; border-radius: 100px; padding: 7px 10px; color: #c4d2c0; font-size: .7rem; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; }
+    .eyebrow { color: #a5bf99; text-transform: uppercase; letter-spacing: .15em; font-size: .7rem; font-weight: 700; margin: 0 0 12px; }
+    h1 { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.04em; font-size: clamp(2.7rem, 9vw, 4.5rem); line-height: 1; margin: 0 0 14px; }
+    .intro { color: #b8c5b5; line-height: 1.5; max-width: 33rem; margin: 0 0 25px; }
+    .viewer { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid #405144; border-radius: 16px; background: #090e0b; }
+    .viewer img { width: 100%; height: 100%; object-fit: contain; }
+    .placeholder { text-align: center; padding: 24px; color: #9aab99; }
+    .lens { display: grid; place-items: center; width: 58px; height: 58px; margin: 0 auto 16px; border: 1px solid #526955; border-radius: 50%; }
+    .lens::after { content: ""; width: 22px; height: 22px; border: 1px solid #a6c59c; border-radius: 50%; box-shadow: 0 0 0 6px #26382a; }
+    .placeholder strong { display: block; color: #e4ecdf; font-size: 1rem; margin-bottom: 6px; }
+    .placeholder span { font-size: .85rem; line-height: 1.5; }
+    .status-line { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 15px 0 22px; color: #b8c5b5; font-size: .82rem; }
+    .status { display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #849087; flex: none; }
+    .dot.live { background: #b9ec9e; box-shadow: 0 0 12px #a6e68d; }
+    .actions { display: grid; gap: 10px; }
+    button { width: 100%; border: 1px solid #516452; border-radius: 10px; min-height: 52px; padding: 13px 18px; font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; color: #e7efe2; background: #26372a; }
+    button:hover { background: #344b36; }
+    button:focus-visible, audio:focus-visible { outline: 3px solid #d5f6a9; outline-offset: 3px; }
+    button.primary { background: #c4ecaa; border-color: #c4ecaa; color: #182419; }
+    button.primary:hover { background: #d9f5c6; }
+    button.stop { background: transparent; color: #d8dfd4; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .sound { margin-top: 18px; padding: 17px; border: 1px solid #405144; border-radius: 12px; background: #19251b; }
+    .sound strong { font-size: .88rem; }
+    .sound p { margin: 7px 0 12px; color: #b8c5b5; line-height: 1.45; font-size: .82rem; }
+    audio { width: 100%; height: 40px; }
+    .notice { margin: 16px 0 0; color: #f4c9a4; font-size: .85rem; line-height: 1.45; }
+    footer { border-top: 1px solid #354538; margin-top: 30px; padding-top: 18px; color: #9bad9b; font-size: .78rem; line-height: 1.55; }
+    [hidden] { display: none !important; }
+    @media (max-width: 400px) { header { margin-bottom: 34px; } .status-line { align-items: flex-start; flex-direction: column; gap: 6px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header><div class="brand">ROG / Camera</div><div class="badge">Private connection</div></header>
+    <p class="eyebrow">Live view · No recording</p>
+    <h1>A little closer<br>to home.</h1>
+    <p class="intro">See what's happening right now. The camera turns off automatically after 10 minutes.</p>
+
+    <div class="viewer">
+      <img id="video" alt="Live camera view" hidden>
+      <div class="placeholder" id="placeholder"><div class="lens" aria-hidden="true"></div><strong id="placeholder-title">Camera is off</strong><span id="placeholder-text">Start the camera when you're ready.</span></div>
+    </div>
+    <div class="status-line">
+      <div class="status"><span class="dot" id="dot"></span><span id="status" aria-live="polite">Checking camera…</span></div>
+      <span id="remaining"></span>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="start" type="button" disabled>Start camera</button>
+      <button class="primary" id="join" type="button" hidden>View live camera</button>
+      <button id="mic-on" type="button" hidden>Enable mic</button>
+      <button id="mic-off" type="button" hidden>Turn off mic</button>
+      <button class="stop" id="stop" type="button" hidden>Stop camera</button>
+    </div>
+    <section class="sound" id="sound" hidden aria-label="Live audio">
+      <strong>Microphone is on</strong>
+      <p id="audio-message">Use the player to listen on this device. Sound may need a tap to play.</p>
+      <audio id="audio" controls preload="none" aria-label="Live microphone audio"></audio>
+    </section>
+    <p class="notice" id="notice" role="alert" hidden></p>
+    <p class="notice" id="video-notice" role="alert" hidden></p>
+    <footer>Live only. Nothing is recorded here.<br>Stopping the camera also turns off the microphone.</footer>
+  </main>
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const video = $('video'), audio = $('audio'), notice = $('notice');
+      const buttons = ['start', 'join', 'mic-on', 'mic-off', 'stop'].map($);
+      let state = null, joined = false, busy = false, polling = false, revision = 0, statusError = false;
+
+      function clearSources() {
+        video.removeAttribute('src');
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+      }
+      function showError(message) {
+        notice.textContent = message;
+        notice.hidden = !message;
+      }
+      function render() {
+        const active = !!state?.active, mic = active && !!state.mic;
+        $('start').hidden = active;
+        $('join').hidden = !active || joined;
+        $('mic-on').hidden = !active || mic;
+        $('mic-off').hidden = !mic;
+        $('stop').hidden = !active;
+        buttons.forEach(button => button.disabled = busy || !state);
+        $('status').textContent = !state ? 'Camera status unavailable' : active ? 'Camera is live' : 'Camera is off';
+        $('dot').classList.toggle('live', active);
+        $('remaining').textContent = active ? `${Math.floor(Math.max(0, state.remaining) / 60)}:${String(Math.floor(Math.max(0, state.remaining) % 60)).padStart(2, '0')} remaining` : '';
+        $('placeholder-title').textContent = active ? 'Camera is live' : 'Camera is off';
+        $('placeholder-text').textContent = active ? 'Tap below to view the live camera.' : "Start the camera when you're ready.";
+        $('placeholder').hidden = active && joined;
+        video.hidden = !(active && joined);
+        $('sound').hidden = !mic;
+      }
+      function apply(next) {
+        if (!next || typeof next.active !== 'boolean' || typeof next.mic !== 'boolean' || !Number.isFinite(next.remaining)) throw new Error('Unexpected response from camera service.');
+        state = next;
+        if (!next.active) {
+          joined = false;
+          clearSources();
+        } else if (!next.mic && audio.hasAttribute('src')) {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+        }
+        render();
+      }
+      async function request(path, mutation = false) {
+        const response = await fetch(path, mutation ? { method: 'POST', headers: { 'X-Rog-Webcam': '1' }, cache: 'no-store' } : { cache: 'no-store' });
+        if (!response.ok) throw new Error(`Camera service returned ${response.status}.`);
+        return response.json();
+      }
+      function join() {
+        joined = true;
+        showError('');
+        $('video-notice').hidden = true;
+        if (!video.hasAttribute('src')) video.src = '/stream/video';
+        render();
+      }
+      function prepareAudio(attemptPlayback) {
+        if (!audio.hasAttribute('src')) audio.src = '/stream/audio';
+        if (attemptPlayback) {
+          const playing = audio.play();
+          if (playing) playing.catch(() => { $('audio-message').textContent = 'Microphone is on, but sound is not playing here. Tap play to listen.'; });
+        }
+      }
+      async function mutate(path, after) {
+        if (busy) return;
+        busy = true;
+        revision++;
+        render();
+        showError('');
+        try {
+          apply(await request(path, true));
+          if (after) after();
+        } catch (error) {
+          showError(`Could not update the camera. ${error.message} Please try again.`);
+        } finally {
+          busy = false;
+          render();
+        }
+      }
+      async function poll() {
+        if (polling) return;
+        polling = true;
+        const current = revision;
+        try {
+          const next = await request('/api/status');
+          if (current !== revision || busy) return;
+          apply(next);
+          if (statusError) { showError(''); statusError = false; }
+          if (next.active && next.mic) prepareAudio(false);
+        } catch (error) {
+          if (current !== revision || busy) return;
+          statusError = true;
+          showError(`Can't check camera status. ${error.message} Retrying…`);
+        } finally {
+          polling = false;
+        }
+      }
+      video.addEventListener('error', () => {
+        if (!video.hasAttribute('src')) return;
+        video.removeAttribute('src');
+        joined = false;
+        statusError = false;
+        render();
+        $('video-notice').textContent = 'The live video could not be loaded or was disconnected. It may already be open on another device. Tap View live camera to retry.';
+        $('video-notice').hidden = false;
+      });
+      $('start').addEventListener('click', () => mutate('/api/start', () => { if (state.active) join(); }));
+      $('join').addEventListener('click', join);
+      $('mic-on').addEventListener('click', () => mutate('/api/mic/on', () => {
+        if (state.active && state.mic) {
+          $('audio-message').textContent = 'Use the player to listen on this device. Sound may need a tap to play.';
+          prepareAudio(true);
+        }
+      }));
+      $('mic-off').addEventListener('click', () => mutate('/api/mic/off'));
+      $('stop').addEventListener('click', () => mutate('/api/stop'));
+      audio.addEventListener('play', () => { $('audio-message').textContent = 'Playing live sound on this device.'; });
+      audio.addEventListener('pause', () => { if (state?.mic) $('audio-message').textContent = 'Microphone is on. Tap play to listen on this device.'; });
+      poll();
+      setInterval(poll, 3000);
+    })();
+  </script>
+</body>
+</html>
